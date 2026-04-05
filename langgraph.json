@@ -1,0 +1,27 @@
+{
+    "dependencies": [
+        "agents/tax/classification_agent.py",
+        "agents/tax/teacher_agent.py",
+        "agents/tax/feynman_agent.py",
+        "agents/tax/quiz_agent.py",
+        "agents/tax/exam_agent.py",
+        "agents/tax/wrong_note_agent.py",
+        "agents/tax/calculator_agent.py",
+        "agents/accounting/classification_agent.py",
+        "agents/accounting/teacher_agent.py",
+        "agents/accounting/feynman_agent.py",
+        "agents/accounting/quiz_agent.py",
+        "agents/accounting/exam_agent.py",
+        "agents/accounting/wrong_note_agent.py",
+        "agents/accounting/calculator_agent.py",
+        "graph_builder.py",
+        "tools/shared_tools.py",
+        "main.py"
+    ],
+    "graphs": {
+        "tutor": "./main.py:graph",
+        "tutor_tax": "./main.py:graph_tax",
+        "tutor_accounting": "./main.py:graph_accounting"
+    },
+    "env": "./env"
+}
