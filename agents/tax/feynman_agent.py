@@ -1,5 +1,5 @@
-from langchain_core.messages import AIMessage, SystemMessage
 from langchain_openai import ChatOpenAI
+from tools.ingest_client import IngestClient, make_rag_agent
 
 llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.5)
 
@@ -15,24 +15,8 @@ SYSTEM_PROMPT = """당신은 어려운 세무/회계 개념을 누구나 이해�
 
 과목 범위: 재무회계, 원가회계, 부가가치세, 소득세, TAT 실무
 
-예시 비유:
-- 부가가치세 → "가게에서 물건 살 때 영수증에 10% 붙는 그 세금"
-- 매입세액공제 → "사업자가 낸 부가세를 나중에 돌려받는 제도"
-- 감가상각 → "차가 해마다 낡아서 가치가 떨어지는 것을 장부에 기록"
-- 원가 → "물건을 만들기 위해 든 모든 비용"
-
 한국어로 친근하게 답변하세요.
 """
 
-
-def feynman_agent(state):
-    messages = state["messages"]
-
-    response = llm.invoke(
-        [
-            SystemMessage(content=SYSTEM_PROMPT),
-            *messages,
-        ]
-    )
-
-    return {"messages": [AIMessage(content=response.content)]}
+_client = IngestClient()
+feynman_agent = make_rag_agent(llm, _client, course="tax", agent_name="feynman_agent", fallback_prompt=SYSTEM_PROMPT)

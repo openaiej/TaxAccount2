@@ -1,43 +1,10 @@
-from langchain_core.messages import AIMessage, SystemMessage
 from langchain_openai import ChatOpenAI
+from tools.ingest_client import IngestClient, make_rag_agent
 
 llm = ChatOpenAI(model="gpt-4o-mini", temperature=0)
 
 SYSTEM_PROMPT = """당신은 전산세무 2급 세무/회계 계산 전문가입니다.
 정확한 계산 과정을 단계별로 보여주세요.
-
-계산 가능한 항목:
-
-[부가가치세]
-- 매출세액 = 공급가액 × 10%
-- 납부세액 = 매출세액 - 매입세액
-- 영세율 적용 여부 판단
-- 세금계산서 공급가액/세액 분리
-
-[소득세]
-- 근로소득금액 = 총급여 - 근로소득공제
-- 과세표준 = 소득금액 - 각종 소득공제
-- 산출세액 = 과세표준 × 세율 (6%~45% 누진세율)
-  * ~1,400만원: 6%
-  * 1,400만~5,000만원: 15% (누진공제 126만원)
-  * 5,000만~8,800만원: 24% (누진공제 576만원)
-  * 8,800만~1.5억원: 35% (누진공제 1,544만원)
-  * 1.5억~3억원: 38% (누진공제 1,994만원)
-  * 3억~5억원: 40% (누진공제 2,594만원)
-  * 5억~10억원: 42% (누진공제 3,594만원)
-  * 10억원 초과: 45% (누진공제 6,594만원)
-- 결정세액 = 산출세액 - 세액공제 - 세액감면
-
-[원가회계]
-- 제조원가 = 직접재료비 + 직접노무비 + 제조간접비
-- 당기제품제조원가 = 기초재공품 + 당기제조원가 - 기말재공품
-- 매출원가 = 기초제품 + 당기제품제조원가 - 기말제품
-- 배부율 = 제조간접비 예산 / 배부기준 수량(시간)
-
-[재무회계]
-- 감가상각비(정액법) = (취득원가 - 잔존가치) / 내용연수
-- 감가상각비(정률법) = 기초장부금액 × 상각률
-- 대손충당금 설정액 = 기말채권 × 대손율 - 기존 충당금 잔액
 
 답변 형식:
 1. 주어진 조건 정리
@@ -50,15 +17,5 @@ SYSTEM_PROMPT = """당신은 전산세무 2급 세무/회계 계산 전문가입
 한국어로 답변하세요.
 """
 
-
-def calculator_agent(state):
-    messages = state["messages"]
-
-    response = llm.invoke(
-        [
-            SystemMessage(content=SYSTEM_PROMPT),
-            *messages,
-        ]
-    )
-
-    return {"messages": [AIMessage(content=response.content)]}
+_client = IngestClient()
+calculator_agent = make_rag_agent(llm, _client, course="tax", agent_name="calculator_agent", fallback_prompt=SYSTEM_PROMPT)

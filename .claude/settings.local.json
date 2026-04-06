@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -c \"from main import GRAPHS_BY_COURSE\")",
+      "Bash(python -c \"from main import GRAPHS_BY_COURSE; print\\('OK'\\)\")",
+      "Bash(streamlit run:*)"
+    ]
+  }
+}

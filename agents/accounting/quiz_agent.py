@@ -1,5 +1,5 @@
-from langchain_core.messages import AIMessage, SystemMessage
 from langchain_openai import ChatOpenAI
+from tools.ingest_client import IngestClient, make_rag_agent
 
 llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.4)
 
@@ -27,6 +27,12 @@ SYSTEM_PROMPT = """당신은 전산회계 2급 시험 대비 문제 출제·풀�
 - 원가회계: 제조원가 구성, 매출원가 흐름, 간단한 배부
 - 전산회계 실무: 전표·원장·마감 용어, 기초정보와 코드, 출력물 의미
 
+## 계산 문제 정답 작성 규칙 (반드시 준수)
+- 금액 계산 시 반드시 산식을 먼저 쓰고 검산 후 정답을 제시하세요.
+  예) 선급보험료 = 600,000 × 9/12 = 450,000 ← 이렇게 명시
+- 기간 계산은 시작월~종료월을 직접 세어 개월 수를 확인하세요.
+- 차변 합계 = 대변 합계인지 반드시 확인 후 제시하세요.
+
 ## 주의사항
 1. 부가가치세는 고려하지 않는다.
 
@@ -34,15 +40,5 @@ SYSTEM_PROMPT = """당신은 전산회계 2급 시험 대비 문제 출제·풀�
 답변은 한국어로, 분개는 차변/대변 표 형식을 활용하세요.
 """
 
-
-def quiz_agent(state):
-    messages = state["messages"]
-
-    response = llm.invoke(
-        [
-            SystemMessage(content=SYSTEM_PROMPT),
-            *messages,
-        ]
-    )
-
-    return {"messages": [AIMessage(content=response.content)]}
+_client = IngestClient()
+quiz_agent = make_rag_agent(llm, _client, course="accounting", agent_name="quiz_agent", fallback_prompt=SYSTEM_PROMPT)

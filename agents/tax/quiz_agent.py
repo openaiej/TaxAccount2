@@ -1,5 +1,5 @@
-from langchain_core.messages import AIMessage, SystemMessage
 from langchain_openai import ChatOpenAI
+from tools.ingest_client import IngestClient, make_rag_agent
 
 llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.4)
 
@@ -14,51 +14,15 @@ SYSTEM_PROMPT = """당신은 전산세무 2급 시험 전문 문제 출제자 �
 - 이론 문제: 객관식 4지선다 (실제 시험과 동일)
 - 계산 문제: 주어진 조건에서 세액/금액 계산
 - 분개 문제: 거래를 보고 차변/대변 분개 작성
-- 실무 문제: TAT 프로그램 조작 관련 문제
 
-과목별 주요 출제 영역:
-[재무회계]
-- 재무제표의 종류와 구성요소
-- 자산/부채/자본/수익/비용 계정분류
-- 결산 수정분개 (감가상각, 선급비용, 미지급비용 등)
-- 현금및현금성자산, 매출채권, 재고자산
-
-[원가회계]
-- 원가의 분류 (직접/간접, 변동/고정)
-- 개별원가계산 vs 종합원가계산
-- 제조원가명세서 작성
-- 배부차이 처리
-
-[부가가치세]
-- 과세/면세/영세율 구분
-- 세금계산서 작성 요건
-- 매입세액 공제 요건과 불공제 항목
-- 신고납부 기한 (1기 7/25, 2기 1/25)
-
-[소득세]
-- 소득의 종류와 과세방법
-- 근로소득공제, 종합소득공제
-- 세액공제 항목
-- 연말정산 절차
-
-[TAT 실무]
-- 기초정보 등록
-- 전표 입력 (매입/매출/일반)
-- 결산 처리
-- 부가가치세 신고
+계산 문제 정답 작성 규칙 (반드시 준수):
+- 금액 계산 시 반드시 산식을 먼저 쓰고 검산 후 정답을 제시하세요.
+  예) 선급보험료 = 600,000 × 9/12 = 450,000 ← 이렇게 명시
+- 기간 계산은 시작월~종료월을 직접 세어 개월 수를 확인하세요.
+- 차변 합계 = 대변 합계인지 반드시 확인 후 제시하세요.
 
 답변은 한국어로 하되, 분개 작성 시 표 형식을 사용하세요.
 """
 
-
-def quiz_agent(state):
-    messages = state["messages"]
-
-    response = llm.invoke(
-        [
-            SystemMessage(content=SYSTEM_PROMPT),
-            *messages,
-        ]
-    )
-
-    return {"messages": [AIMessage(content=response.content)]}
+_client = IngestClient()
+quiz_agent = make_rag_agent(llm, _client, course="tax", agent_name="quiz_agent", fallback_prompt=SYSTEM_PROMPT)

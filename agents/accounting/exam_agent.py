@@ -1,5 +1,5 @@
-from langchain_core.messages import AIMessage, SystemMessage
 from langchain_openai import ChatOpenAI
+from tools.ingest_client import IngestClient, make_rag_agent
 
 llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.2)
 
@@ -20,15 +20,5 @@ SYSTEM_PROMPT = """당신은 전산회계 2급(국가기술자격) 출제 경향
 한국어로, 출제 빈도는 ★로 표시해도 됩니다.
 """
 
-
-def exam_agent(state):
-    messages = state["messages"]
-
-    response = llm.invoke(
-        [
-            SystemMessage(content=SYSTEM_PROMPT),
-            *messages,
-        ]
-    )
-
-    return {"messages": [AIMessage(content=response.content)]}
+_client = IngestClient()
+exam_agent = make_rag_agent(llm, _client, course="accounting", agent_name="exam_agent", fallback_prompt=SYSTEM_PROMPT)

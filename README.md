@@ -110,7 +110,7 @@ TaxAccount2/
 ## Streamlit Community Cloud 배포 시 참고
 
 - 저장소에 **`requirements.txt`**가 있으면 Cloud가 의존성을 설치합니다. `uv pip compile` 등으로 `pyproject.toml`과 맞추거나, 주요 패키지를 나열해 두세요.
-- API 키는 앱 설정의 **Secrets**에 `OPENAI_API_KEY` 등으로 넣고, 코드에서는 `st.secrets` 또는 환경 변수로 읽도록 구성하는 방식이 일반적입니다. (현재 앱은 `python-dotenv` + `.env`를 가정합니다.)
+- API 키는 앱 설정의 **Secrets**에 `OPENAI_API_KEY`를 넣으면 앱이 `st.secrets`에서 읽어 환경 변수로 설정합니다. 로컬은 `.env` + `python-dotenv`도 동작합니다.
 - 자세한 절차는 [Streamlit Community Cloud 문서](https://docs.streamlit.io/deploy/streamlit-community-cloud)를 참고하세요.
 
 ## 라이선스

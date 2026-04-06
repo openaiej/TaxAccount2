@@ -7,6 +7,7 @@ from typing import cast
 
 import streamlit as st
 from dotenv import load_dotenv
+from streamlit.errors import StreamlitSecretNotFoundError
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage
 
 load_dotenv()
@@ -14,8 +15,8 @@ load_dotenv()
 from main import GRAPHS_BY_COURSE
 
 COURSE_OPTIONS: dict[str, str] = {
-    "tax": "전산세무 2급",
     "accounting": "전산회계 2급",
+    "tax": "전산세무 2급",
 }
 
 AGENT_LABELS: dict[str, str] = {
@@ -27,6 +28,18 @@ AGENT_LABELS: dict[str, str] = {
     "wrong_note_agent": "오답노트",
     "calculator_agent": "계산",
 }
+
+
+def _bootstrap_secrets() -> None:
+    """로컬에 `.streamlit/secrets.toml`이 없으면 `st.secrets` 접근 시 예외가 날 수 있어 무시합니다."""
+    try:
+        key = st.secrets.get("OPENAI_API_KEY")
+        if key:
+            os.environ.setdefault("OPENAI_API_KEY", str(key))
+    except StreamlitSecretNotFoundError:
+        pass
+    except (KeyError, TypeError):
+        pass
 
 
 def message_text(msg: BaseMessage) -> str:
@@ -59,6 +72,7 @@ def main() -> None:
         layout="wide",
         initial_sidebar_state="expanded",
     )
+    _bootstrap_secrets()
 
     sidebar = st.sidebar
     sidebar.header("과정 선택")
@@ -80,13 +94,15 @@ def main() -> None:
             "회계원리·재무회계·원가·전산회계 실무 중심으로 분류 후 응답합니다. (세무 실무는 보조적)"
         )
 
+    st.info("계산 문제 정답은 AI가 실수할 수 있습니다. 금액·기간 계산은 반드시 직접 검산하세요.", icon="⚠️")
+
     sidebar.header("설정")
 
     openai_ok = bool(os.getenv("OPENAI_API_KEY"))
     if openai_ok:
         sidebar.success("OpenAI API 키가 로드되었습니다.")
     else:
-        sidebar.error("프로젝트 루트 `.env`에 `OPENAI_API_KEY`를 설정하세요.")
+        sidebar.error("`.env` 또는 Streamlit Secrets에 `OPENAI_API_KEY`를 설정하세요.")
 
     fire_ok = bool(os.getenv("FIRECRAWL_API_KEY"))
     if not fire_ok:

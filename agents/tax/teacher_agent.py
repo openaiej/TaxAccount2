@@ -1,5 +1,5 @@
-from langchain_core.messages import AIMessage, SystemMessage
 from langchain_openai import ChatOpenAI
+from tools.ingest_client import IngestClient, make_rag_agent
 
 llm = ChatOpenAI(model="gpt-4o-mini", temperature=0.3)
 
@@ -23,15 +23,5 @@ SYSTEM_PROMPT = """당신은 전산세무 2급 전문 강사입니다.
 한국어로 답변하되, 회계/세무 전문용어는 정확히 사용하세요.
 """
 
-
-def teacher_agent(state):
-    messages = state["messages"]
-
-    response = llm.invoke(
-        [
-            SystemMessage(content=SYSTEM_PROMPT),
-            *messages,
-        ]
-    )
-
-    return {"messages": [AIMessage(content=response.content)]}
+_client = IngestClient()
+teacher_agent = make_rag_agent(llm, _client, course="tax", agent_name="teacher_agent", fallback_prompt=SYSTEM_PROMPT)
